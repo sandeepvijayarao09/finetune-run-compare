@@ -1,0 +1,39 @@
+{
+  "name": "finetune-run-compare",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compare eval results from two finetuning runs: metric deltas with CIs, per-category regressions, per-example output diffs.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev:api": "node --watch apps/api/src/server.ts",
+    "dev:web": "vite apps/web",
+    "build": "vite build apps/web",
+    "build:pages": "VITE_STATIC=1 VITE_BASE=/finetune-run-compare/ vite build apps/web",
+    "start": "node apps/api/src/server.ts",
+    "samples": "node scripts/make-samples.ts",
+    "cli": "node scripts/compare-cli.ts",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

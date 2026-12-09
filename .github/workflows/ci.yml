@@ -1,0 +1,40 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - run: npm run cli -- apps/web/public/samples/sft-v1.jsonl apps/web/public/samples/sft-v2.jsonl
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t frc .
+      - name: smoke test the image
+        run: |
+          docker run -d --name frc -p 8793:8793 frc
+          for i in $(seq 1 30); do curl -sf localhost:8793/api/health && break; sleep 1; done
+          a=$(jq -Rs . apps/web/public/samples/sft-v1.jsonl); b=$(jq -Rs . apps/web/public/samples/sft-v2.jsonl)
+          echo "{\"a\":$a,\"b\":$b}" > body.json
+          curl -sf -H 'content-type: application/json' --data @body.json localhost:8793/api/compare | jq -e '.comparison.examples | length == 240'
+          curl -sf localhost:8793/ | grep -q 'Finetune Run Compare'
