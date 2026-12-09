@@ -44,4 +44,6 @@ Raw output: `docs/bench-output.txt`.
 
 - Docker image built locally; container answered `/api/health`, compared the sample files over HTTP (240 paired,
   extraction listed first) and served the web app.
-- GitHub Pages build: see README for the live link; checked in a real browser after deploy.
+- GitHub Pages build live at https://sandeepvijayarao.com/finetune-run-compare/; checked in a real browser after
+  deploy: the sample comparison ran client-side (240 paired, extraction flagged as a hidden regression).
+- GitHub Actions: typecheck, 26 Vitest + 2 Playwright tests, CLI run and a Docker build + HTTP smoke test all pass.
